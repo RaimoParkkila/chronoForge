@@ -1,98 +1,351 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import * as Speech from 'expo-speech';
+import React, { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function Index() {
+  const [display, setDisplay] = useState<string>('10:00');
+  const [duration, setDuration] = useState<number>(600);
+  const [lastDuration, setLastDuration] = useState<number>(600);
 
-export default function HomeScreen() {
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const startTimeRef = useRef<number>(0);
+  const lastSpokenRef = useRef<number>(-1);
+  const finishedRef = useRef<boolean>(false);
+
+  const speak = (text: string) => {
+    Speech.stop();
+    Speech.speak(text, {
+      language: 'en-US',
+      rate: 1.0,
+      pitch: 1.0,
+    });
+  };
+
+  const clearCurrentTimer = () => {
+    if (intervalRef.current) clearInterval(intervalRef.current);
+    intervalRef.current = null;
+    finishedRef.current = false;
+    lastSpokenRef.current = -1;
+  };
+
+  const stopTimer = () => {
+    clearCurrentTimer();
+    setDisplay('00:00');
+    speak('Timer stopped');
+  };
+
+  const startTimer = (newDuration?: number) => {
+    clearCurrentTimer();
+
+    const d = newDuration ?? duration;
+
+    setLastDuration(duration);
+    setDuration(d);
+
+    const mins = Math.floor(d / 60);
+    const secs = d % 60;
+
+    setDisplay(`${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`);
+
+    startTimeRef.current = Date.now();
+    speak('Timer started');
+
+    intervalRef.current = setInterval(() => {
+      const now = Date.now();
+      const elapsedSec = (now - startTimeRef.current) / 1000;
+      const remaining = Math.max(0, d - elapsedSec);
+      const whole = Math.floor(remaining);
+
+      const mins = Math.floor(remaining / 60);
+      const secs = Math.floor(remaining % 60);
+
+      setDisplay(`${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`);
+
+      if (whole === 540 && lastSpokenRef.current !== 540) {
+        speak('Nine minutes remaining');
+        lastSpokenRef.current = 540;
+      }
+
+      if (whole === 300 && lastSpokenRef.current !== 300) {
+        speak('Halfway');
+        lastSpokenRef.current = 300;
+      }
+
+      if (whole === 60 && lastSpokenRef.current !== 60) {
+        speak('One minute remaining');
+        lastSpokenRef.current = 60;
+      }
+
+      if (remaining <= 0 && !finishedRef.current) {
+        finishedRef.current = true;
+        clearCurrentTimer();
+        setDisplay('00:00');
+        speak('Time finished');
+
+        if (d >= 150) {
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        }
+      }
+    }, 1000);
+  };
+
+  const resetTimer = () => {
+    clearCurrentTimer();
+    setDuration(600);
+    setDisplay('10:00');
+    speak('Reset');
+  };
+
+  const undoTimer = () => {
+    clearCurrentTimer();
+    setDuration(lastDuration);
+
+    const mins = Math.floor(lastDuration / 60);
+    const secs = lastDuration % 60;
+
+    setDisplay(`${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`);
+    speak('Undo');
+  };
+
+  useEffect(() => {
+    return () => clearCurrentTimer();
+  }, []);
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View style={styles.container}>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      {/* TITLE ROW */}
+      <View style={styles.titleRow}>
+
+        <View style={styles.clockIcon}>
+
+          {/* bells */}
+          <View style={styles.bellLeft} />
+          <View style={styles.bellRight} />
+
+          {/* 12 MAJOR (5-min) MARKS */}
+          {Array.from({ length: 12 }).map((_, i) => (
+            <View
+              key={`major-${i}`}
+              style={[
+                styles.tickWrap,
+                { transform: [{ rotate: `${i * 30}deg` }] },
+              ]}
+            >
+              <View style={styles.majorTick} />
+            </View>
+          ))}
+
+          {/* 60 MINOR MARKS */}
+          {Array.from({ length: 60 }).map((_, i) => (
+            <View
+              key={`minor-${i}`}
+              style={[
+                styles.tickWrap,
+                { transform: [{ rotate: `${i * 6}deg` }] },
+              ]}
+            >
+              <View style={styles.minorTick} />
+            </View>
+          ))}
+
+          {/* needle */}
+          <View style={styles.needle} />
+        </View>
+
+        <Text style={styles.time}>{display}</Text>
+      </View>
+
+      {/* PRESETS */}
+      <View style={styles.presetRow}>
+        {[
+          30,   // 30s
+          60,   // 1m
+          90,   // 90s
+          120,  // 2m
+          150,  // 2:30
+          360,  // 6m
+          600,  // 10m
+          720,  // 12m
+          1800, // 30m
+          2400, // 40m
+          3000, // 50m
+          3600  // 60m
+        ].map(t => (
+          <Pressable key={t} style={styles.presetButton} onPress={() => startTimer(t)}>
+            <Text style={styles.presetText}>
+              {t < 60
+                ? `${t}s`
+                : t % 60 === 0
+                  ? `${t / 60}m`
+                  : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`
+              }
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {/* CONTROLS */}
+      <View style={styles.buttonRow}>
+        <Pressable style={styles.button} onPress={() => startTimer()}>
+          <Text style={styles.buttonText}>START</Text>
+        </Pressable>
+
+        <Pressable style={styles.button} onPress={stopTimer}>
+          <Text style={styles.buttonText}>STOP</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.buttonRow}>
+        <Pressable style={styles.button} onPress={undoTimer}>
+          <Text style={styles.buttonText}>UNDO</Text>
+        </Pressable>
+
+        <Pressable style={styles.button} onPress={resetTimer}>
+          <Text style={styles.buttonText}>RESET</Text>
+        </Pressable>
+      </View>
+
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+
+  container: {
+    flex: 1,
+    backgroundColor: '#2a0a12',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    marginBottom: 25,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+
+  clockIcon: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    borderWidth: 2,
+    borderColor: '#cfd3d6',
+    backgroundColor: '#12070b',
+    marginRight: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
+
+  bellLeft: {
     position: 'absolute',
+    top: -8,
+    left: 12,
+    width: 12,
+    height: 8,
+    borderTopWidth: 2,
+    borderLeftWidth: 2,
+    borderColor: '#cfd3d6',
+    borderTopLeftRadius: 10,
+  },
+
+  bellRight: {
+    position: 'absolute',
+    top: -8,
+    right: 12,
+    width: 12,
+    height: 8,
+    borderTopWidth: 2,
+    borderRightWidth: 2,
+    borderColor: '#cfd3d6',
+    borderTopRightRadius: 10,
+  },
+
+  tickWrap: {
+    position: 'absolute',
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+  },
+
+  majorTick: {
+    width: 2,
+    height: 10,
+    backgroundColor: '#cfd3d6',
+    marginTop: 4,
+  },
+
+  minorTick: {
+    width: 1,
+    height: 5,
+    backgroundColor: '#666',
+    marginTop: 6,
+  },
+
+  needle: {
+    position: 'absolute',
+    width: 2,
+    height: 22,
+    backgroundColor: '#cfd3d6',
+    top: 18,
+  },
+
+  time: {
+    fontSize: 78,
+    color: '#cfd3d6',
+    fontWeight: '700',
+    letterSpacing: 2,
+  },
+
+  presetRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 10,
+    maxWidth: 360,
+    marginBottom: 25,
+  },
+
+  presetButton: {
+    backgroundColor: '#1c0a10',
+    borderWidth: 1,
+    borderColor: '#4a1a25',
+    paddingVertical: 14,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    width: 100,
+    alignItems: 'center',
+  },
+
+  presetText: {
+    color: '#d7dbe0',
+    fontSize: 30,
+    fontWeight: '600',
+  },
+
+  buttonRow: {
+    flexDirection: 'row',
+    gap: 15,
+    marginTop: 10,
+  },
+
+  button: {
+    backgroundColor: '#1a1a28',
+    paddingVertical: 22,
+    borderRadius: 14,
+    width: 180,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#2f2f45',
+  },
+
+  buttonText: {
+    color: '#d7dbe0',
+    fontSize: 36,
+    fontWeight: '800',
+    letterSpacing: 1,
   },
 });
