@@ -210,142 +210,143 @@ export default function Index() {
     </View>
   );
 }
-
 const styles = StyleSheet.create({
 
   container: {
     flex: 1,
-    backgroundColor: '#2a0a12',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#111",
+    alignItems: "center",
+    justifyContent: "center",
   },
 
   titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginBottom: 25,
+    
   },
 
   clockIcon: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
+    width: 66,        // 🔽 pienennetty (oli 70)
+    height: 66,       // 🔽 pienennetty
+    borderRadius: 33,
     borderWidth: 2,
-    borderColor: '#cfd3d6',
-    backgroundColor: '#12070b',
+    borderColor: "#22c55e",
+    backgroundColor: "#1e1e1e",
     marginRight: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+    transform: [{ translateY: 7 }],
   },
 
   bellLeft: {
-    position: 'absolute',
+    position: "absolute",
     top: -8,
     left: 12,
     width: 12,
     height: 8,
     borderTopWidth: 2,
     borderLeftWidth: 2,
-    borderColor: '#cfd3d6',
+    borderColor: "#22c55e",
     borderTopLeftRadius: 10,
   },
 
   bellRight: {
-    position: 'absolute',
+    position: "absolute",
     top: -8,
     right: 12,
     width: 12,
     height: 8,
     borderTopWidth: 2,
     borderRightWidth: 2,
-    borderColor: '#cfd3d6',
+    borderColor: "#22c55e",
     borderTopRightRadius: 10,
   },
 
   tickWrap: {
-    position: 'absolute',
-    width: '100%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
+    position: "absolute",
+    width: "100%",
+    height: "100%",
+    alignItems: "center",
+    justifyContent: "flex-start",
   },
 
   majorTick: {
     width: 2,
     height: 10,
-    backgroundColor: '#cfd3d6',
+    backgroundColor: "#22c55e",
     marginTop: 4,
   },
 
   minorTick: {
     width: 1,
     height: 5,
-    backgroundColor: '#666',
+    backgroundColor: "#444",
     marginTop: 6,
   },
 
   needle: {
-    position: 'absolute',
+    position: "absolute",
     width: 2,
     height: 22,
-    backgroundColor: '#cfd3d6',
+    backgroundColor: "#22c55e",
     top: 18,
   },
 
   time: {
-    fontSize: 78,
-    color: '#cfd3d6',
-    fontWeight: '700',
+    fontSize: 74,   // 🔽 hieman pienempi
+    color: "#fff",
+    fontWeight: "700",
     letterSpacing: 2,
   },
 
   presetRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
     gap: 10,
     maxWidth: 360,
     marginBottom: 25,
   },
 
   presetButton: {
-    backgroundColor: '#1c0a10',
+    backgroundColor: "#1e1e1e",
     borderWidth: 1,
-    borderColor: '#4a1a25',
+    borderColor: "#333",
     paddingVertical: 14,
     paddingHorizontal: 10,
     borderRadius: 12,
     width: 100,
-    alignItems: 'center',
+    alignItems: "center",
   },
 
   presetText: {
-    color: '#d7dbe0',
-    fontSize: 30,
-    fontWeight: '600',
+    color: "#22c55e",
+    fontSize: 18,
+    fontWeight: "600",
   },
 
   buttonRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 15,
     marginTop: 10,
   },
 
   button: {
-    backgroundColor: '#1a1a28',
-    paddingVertical: 22,
+    backgroundColor: "#1e1e1e",
+    paddingVertical: 18,
     borderRadius: 14,
-    width: 180,
-    alignItems: 'center',
+    width: 160,
+    alignItems: "center",
     borderWidth: 1,
-    borderColor: '#2f2f45',
+    borderColor: "#333",
   },
 
   buttonText: {
-    color: '#d7dbe0',
-    fontSize: 36,
-    fontWeight: '800',
+    color: "#22c55e",
+    fontSize: 20,
+    fontWeight: "800",
     letterSpacing: 1,
   },
 });
